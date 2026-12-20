@@ -65,10 +65,10 @@
     "tough-cookie": "6.1.0"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "@wordpress/env": "12.3.0",
-    "prettier": "3.10.2",
+    "@wordpress/env": "12.4.1",
+    "prettier": "3.10.3",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
