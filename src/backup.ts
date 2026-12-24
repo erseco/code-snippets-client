@@ -66,13 +66,16 @@ export async function backup(
       );
     files.set(`${type}.xml`, xml);
   }
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- --output names the folder; post types are validated.
   await mkdir(parent, { recursive: true });
   const partial = await mkdtemp(join(parent, ".partial-"));
   const stamp = new Date().toISOString().slice(0, 19).replaceAll(":", "");
   const output = join(parent, `${stamp}Z`);
   try {
     for (const [name, content] of files)
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- --output names the folder; post types are validated.
       await writeFile(join(partial, name), content, { mode: 0o600 });
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- --output names the folder; post types are validated.
     await rename(partial, output);
   } catch (error) {
     await rm(partial, { recursive: true, force: true });

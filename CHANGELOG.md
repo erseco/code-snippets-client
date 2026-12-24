@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-24
+
 - Add `wp-code-snippets backup --prefix PREFIX --output DIR`, a read-only copy of
   the data of one application before a deployment: the native WordPress export of
   its post types, plus its options, user metadata and terms. It needs the new

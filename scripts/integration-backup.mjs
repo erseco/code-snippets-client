@@ -61,11 +61,14 @@ export async function testBackup({ client, options, wp, ids }) {
   wp("eval", fixtures);
   try {
     const result = await backup();
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- A temporary folder of this test.
     assert.deepEqual(readdirSync(parent).length, 1);
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- A temporary folder of this test.
     assert.deepEqual(readdirSync(result.output).sort(), [
       "bkt_item.xml",
       "settings.json",
     ]);
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- A temporary folder of this test.
     const text = readFileSync(join(result.output, "settings.json"), "utf8");
     assert.doesNotMatch(text, /hidden-value/);
     const saved = JSON.parse(text);
@@ -98,6 +101,7 @@ export async function testBackup({ client, options, wp, ids }) {
       [child.name, child.parent, child.meta, top.name],
       ["Child", top.term_id, { color: ["blue"] }, "Parent"],
     );
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- A temporary folder of this test.
     const xml = readFileSync(join(result.output, "bkt_item.xml"), "utf8");
     for (const status of ["publish", "draft", "trash"])
       assert.ok(xml.includes(`<wp:meta_value><![CDATA[${status}]]>`), status);
