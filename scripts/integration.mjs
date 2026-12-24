@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { CodeSnippetsClient } from "../dist/index.js";
+import { testBackup } from "./integration-backup.mjs";
 const config = JSON.parse(
   readFileSync(new URL("../.wp-env.json", import.meta.url), "utf8"),
 );
@@ -187,6 +188,7 @@ try {
     assert.equal(await client.delete(created.id), null);
     ids.splice(ids.indexOf(created.id), 1);
   }
+  await testBackup({ client, options, wp, ids });
   console.log(
     "PASS: WordPress / Code Snippets integration: CRUD, metadata, double declaration, application password, login, permissions, single-use, locked snippets where supported and supported trash/restore/delete operations.",
   );

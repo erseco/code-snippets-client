@@ -7,6 +7,7 @@ GPL-3.0-or-later. This is neither a WordPress plugin nor the WPCode product.
 - Use strict TypeScript and two spaces. `npm run format` applies formatting.
 - Use English branch names prefixed with `feature/` or `hotfix/`.
 - The library receives configuration. It never discovers `.env`, writes backups or runs Git.
+- Only the CLI writes files, and only to the path in `--output`.
 - The CLI loads only an explicit `--env-file`. Never publish credentials, cookies,
   CAS responses, institutional URLs or fixtures copied from production.
 - Verify operations against real plugin source. A mock must not define the API.

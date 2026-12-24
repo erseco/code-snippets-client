@@ -1,6 +1,6 @@
 {
   "name": "@erseco/code-snippets-client",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "TypeScript client and CLI for the WordPress Code Snippets REST API, with WordPress and CAS authentication",
   "license": "GPL-3.0-or-later",
   "author": "Ernesto Serrano",
@@ -36,7 +36,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "snippets"
   ],
   "sideEffects": false,
   "engines": {

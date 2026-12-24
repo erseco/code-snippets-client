@@ -1,17 +1,20 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs, parseEnv } from "node:util";
+import { backup } from "./backup.js";
 import { CodeSnippetsClient, validateSnippetInput } from "./client.js";
 import { CodeSnippetsError } from "./errors.js";
 import type { Authentication, ClientOptions, SnippetInput } from "./types.js";
 
 export const help = `wp-code-snippets <command> [id] [options]
 
-Commands: list, get, create, update, push, pull, diff, activate, deactivate, delete, restore
+Commands: list, get, create, update, push, pull, diff, activate, deactivate, delete, restore, backup
 Options:
   --env-file PATH    Explicit .env (never searched automatically)
   --file PATH        PHP source for create/update/push/diff
   --input PATH       JSON snippet fields for create/update (use - for stdin)
-  --output PATH      Save pull output without overwriting an existing file
+  --output PATH      Save pull output without overwriting an existing file;
+                     for backup, the folder that receives a new dated folder
+  --prefix TEXT      Prefix of the data to back up: evt for evt_* names
   --name TEXT       Snippet name for create/update
   --scope TEXT      Snippet scope
   --priority N      Execution priority
@@ -90,6 +93,7 @@ export async function runCli(
       file: { type: "string" },
       input: { type: "string" },
       output: { type: "string" },
+      prefix: { type: "string" },
       name: { type: "string" },
       scope: { type: "string" },
       priority: { type: "string" },
@@ -115,17 +119,18 @@ export async function runCli(
     "deactivate",
     "delete",
     "restore",
+    "backup",
   ];
   if (!commands.includes(command) || extra.length)
     throw new CodeSnippetsError("VALIDATION", "Invalid command or arguments");
-  const needsId = !["list", "create"].includes(command);
+  const needsId = !["list", "create", "backup"].includes(command);
   const id = Number(idText);
   if (needsId ? !Number.isSafeInteger(id) || id <= 0 : idText !== undefined)
     throw new CodeSnippetsError(
       "VALIDATION",
       "Provide an ID only for commands operating on an existing snippet",
     );
-  const mutation = !["list", "get", "pull", "diff"].includes(command);
+  const mutation = !["list", "get", "pull", "diff", "backup"].includes(command);
   if (mutation && !values.yes && !values["dry-run"])
     throw new CodeSnippetsError(
       "VALIDATION",
@@ -155,10 +160,21 @@ export async function runCli(
       "VALIDATION",
       "--file is only valid for create/update/push/diff",
     );
-  if (values.output && command !== "pull")
+  if (values.output && !["pull", "backup"].includes(command))
     throw new CodeSnippetsError(
       "VALIDATION",
-      "--output is only valid for pull",
+      "--output is only valid for pull/backup",
+    );
+  const { prefix = "", output = "" } = values;
+  if (values.prefix !== undefined && command !== "backup")
+    throw new CodeSnippetsError(
+      "VALIDATION",
+      "--prefix is only valid for backup",
+    );
+  if (command === "backup" && (!output || !/^[a-z][a-z0-9]+$/.test(prefix)))
+    throw new CodeSnippetsError(
+      "VALIDATION",
+      "backup requires --output and a --prefix of lowercase letters and digits, without the underscore",
     );
   if (values["dry-run"] && !mutation)
     throw new CodeSnippetsError(
@@ -229,6 +245,8 @@ export async function runCli(
       return client.delete(id);
     case "restore":
       return client.restore(id);
+    case "backup":
+      return backup(client, prefix, output);
     case "diff": {
       if (!values.file)
         throw new CodeSnippetsError("VALIDATION", "diff requires --file");

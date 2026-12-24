@@ -22,9 +22,10 @@ const [pack] = JSON.parse(
 for (const file of pack.files)
   assert.match(
     file.path,
-    /^(dist\/[\w.-]+\.(js|d\.ts)|docs\/[\w.-]+\.md|README\.md|LICENSE|package\.json)$/,
+    /^(dist\/[\w.-]+\.(js|d\.ts)|docs\/[\w.-]+\.md|snippets\/[\w.-]+\.php|README\.md|LICENSE|package\.json)$/,
   );
-assert.ok(pack.files.some((f) => f.path === "dist/bin.js"));
+for (const path of ["dist/bin.js", "snippets/backup.php"])
+  assert.ok(pack.files.some((f) => f.path === path));
 const temporary = mkdtempSync(join(tmpdir(), "code-snippets-package-"));
 try {
   npm(
