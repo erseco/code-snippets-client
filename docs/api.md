@@ -15,6 +15,7 @@ API methods initialize authentication automatically and share an in-progress log
 | `activate(id)` / `deactivate(id)`             | `Snippet` fetched after the operation                 |
 | `delete(id)`                                  | Snippet or `null` (HTTP 204; see version differences) |
 | `restore(id)`                                 | `Snippet` fetched after restoration                   |
+| `exportContent(postType)`                     | Native WordPress export (WXR) as text                 |
 
 IDs are positive integers local to each destination. Writable fields: `name`,
 `code`, `desc`, `scope`, `priority`, `tags`, `active`, `shared_network`, `condition_id`
@@ -79,6 +80,47 @@ and always requires an ID.
 `--dry-run` describes a write without applying it. It is not a signed plan and does
 not detect remote changes. Consumers choose versions and files to publish. The CLI
 does not publish entire directories, resolve ambiguous names or create Git commits.
+
+## Data backups
+
+`pull` saves the code of a snippet, not the data it manages. `backup` saves the data
+of one application whose names share a prefix:
+
+```sh
+wp-code-snippets backup --prefix evt --output .local/backups --env-file .env
+```
+
+It creates a folder named after the UTC time, such as `2026-12-24T101500Z`, with:
+
+- `settings.json`: options, user metadata and taxonomy terms that start with `evt_`,
+  and the number of entries of each post type.
+- `<post type>.xml`: the native WordPress export of each of those post types, with
+  every status except automatic drafts, and their metadata.
+
+Everything is downloaded and checked before the folder appears. The command fails, and
+writes nothing, if an export is truncated or holds fewer entries than the site counts.
+
+The site needs a snippet once, since WordPress has no native export for options and
+user metadata. It only registers `GET /code-snippets-client/v1/backup`, for users with
+`manage_options`:
+
+```sh
+wp-code-snippets create --name "Data backup route" --env-file .env --yes --enable \
+  --file node_modules/@erseco/code-snippets-client/snippets/backup.php
+```
+
+Before you rely on it:
+
+- **Copies hold personal data.** Choose a folder that Git ignores.
+- **Credentials are left out by the name of their key**: `password`, `secret`,
+  `credentials`, `private_key`, `api_key`, `token` and similar, at any depth of options,
+  user metadata and term metadata. `omitted` lists them; check it the first time. A
+  credential under any other name, or in the metadata of an entry, is copied.
+- **Uploaded files are not copied**, and there is no restore command.
+- On a network, each subsite is a separate copy. User metadata without the site prefix
+  is shared by the whole network, and only the members of that subsite are included.
+- Exporting entries needs `WP_AUTH=wordpress`, `cas` or `session`: application
+  passwords do not open wp-admin. Large sites may need a higher `WP_TIMEOUT_MS`.
 
 ## Python consumers
 

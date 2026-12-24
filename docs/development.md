@@ -21,7 +21,8 @@ and 90% branches, so coverage remains enforced even without Codecov. Connect thi
 repository to the Codecov GitHub App to display coverage checks on pull requests.
 
 `test:integration` starts `.wp-env.json`, exercises CRUD, metadata, activation,
-double evaluation, permissions, application passwords and single-use snippets. It
+double evaluation, permissions, application passwords, single-use snippets and data
+backups. It
 cleans up its snippets and stops the environment in `finally`. It never reads a
 `WP_URL` environment variable. Ports are 8896 and 8897. `npm run wp:destroy` removes
 this disposable environment.

@@ -1,6 +1,6 @@
 ---
 name: wp-code-snippets
-description: Read, compare and publish snippets of the WordPress Code Snippets plugin on a remote site with the wp-code-snippets CLI from @erseco/code-snippets-client. Use when asked to list, pull, diff, push, create, activate, deactivate, delete or restore a snippet on a WordPress site, to deploy a PHP file or bundle to Code Snippets, or to check what is live on the destination site.
+description: Read, compare and publish snippets of the WordPress Code Snippets plugin on a remote site with the wp-code-snippets CLI from @erseco/code-snippets-client. Use when asked to list, pull, diff, push, create, activate, deactivate, delete or restore a snippet on a WordPress site, to deploy a PHP file or bundle to Code Snippets, to check what is live on the destination site, or to back up the data of an application before deploying it.
 license: GPL-3.0-or-later
 compatibility: Requires Node.js 22.14 or later and the npm package @erseco/code-snippets-client installed in the project.
 ---
@@ -53,6 +53,7 @@ this conversation. An earlier approval does not cover a later write.
 | `update ID` / `push ID`         | yes    | Same command; fields not supplied are preserved         |
 | `activate ID` / `deactivate ID` | yes    |                                                         |
 | `delete ID` / `restore ID`      | yes    | Behaviour depends on the plugin version; see below      |
+| `backup --prefix … --output …`  | no     | Copies the application data to a new local folder       |
 
 Field options for `create`/`update`/`push`: `--file`, `--name`, `--scope`,
 `--priority`, `--enable`, `--disable`, and `--input PATH` (a JSON object; `-`
@@ -61,6 +62,17 @@ reads stdin) for the remaining fields. Explicit options override the JSON.
 Output is JSON on stdout, except `pull` without `--output`. Errors go to stderr
 with a nonzero exit code and a code: `CONFIG`, `VALIDATION`, `AUTH`, `HTTP`,
 `NETWORK`, `RESPONSE` or `STATE`.
+
+## Data
+
+`pull` is a copy of the code, not of the data. If the deployment could affect data, run
+`backup --prefix evt --output .local/backups` first, with the prefix of the application.
+
+- The output folder must be ignored by Git: the copy holds personal data. Do not print
+  its contents; report the counts of the result and the `omitted` list.
+- A 404 means that the site lacks the route. Installing `snippets/backup.php` from the
+  package is a remote write: ask first.
+- Uploaded files are not copied and nothing restores the copy automatically.
 
 ## Gotchas
 

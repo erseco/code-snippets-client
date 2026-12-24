@@ -36,7 +36,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "snippets"
   ],
   "sideEffects": false,
   "engines": {

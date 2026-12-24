@@ -246,6 +246,39 @@ export class CodeSnippetsClient {
       );
     }
   }
+  /**
+   * Native WordPress export (WXR) of one post type, read from wp-admin. Needs
+   * the `export` capability and a session: application passwords only open REST.
+   */
+  async exportContent(postType: string): Promise<string> {
+    if (!/^[a-z0-9_-]{1,20}$/.test(postType))
+      throw new CodeSnippetsError("VALIDATION", "Invalid post type");
+    if (this.options.auth.type === "application-password")
+      throw new CodeSnippetsError(
+        "CONFIG",
+        "The WordPress export needs WP_AUTH=wordpress, cas or session",
+      );
+    const url = new URL("export.php", this.admin);
+    url.searchParams.set("download", "true");
+    url.searchParams.set("content", postType);
+    const headers = await this.headers();
+    const response = await this.session.request(url, { headers }, false);
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new CodeSnippetsError(
+        response.status === 401 || response.status === 403 ? "AUTH" : "HTTP",
+        `WordPress export failed (HTTP ${response.status})`,
+        response.status,
+      );
+    }
+    const xml = await response.text().catch(() => "");
+    if (!xml.startsWith("<?xml") || !xml.trimEnd().endsWith("</rss>"))
+      throw new CodeSnippetsError(
+        "RESPONSE",
+        "Expected a complete WordPress export; check the session and WP_TIMEOUT_MS",
+      );
+    return xml;
+  }
   /** Without explicit pagination, the plugin returns the entire collection. */
   async list(options: ListOptions = {}): Promise<Snippet[]> {
     const query: Record<string, string> = {};

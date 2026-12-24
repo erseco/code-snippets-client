@@ -45,7 +45,8 @@ await client.activate(snippet.id);
 
 New snippets are **inactive by default**. Updates preserve unspecified fields and
 remote activation state. `single-use` snippets are never implicitly rearmed.
-The library does not load `.env`, write backups or run Git commands.
+The library does not load `.env`, write backups or run Git commands; only the CLI
+writes files, where you tell it to.
 
 Routes that a snippet registers on the same site can use the same session:
 
@@ -81,6 +82,13 @@ Every write requires `--yes`; agents obtain authorization in the conversation.
 not verify permissions, PHP syntax or remote conflicts. `diff` returns both code
 versions and whether they match. Output is JSON except for `pull` and help.
 Errors go to stderr and produce a nonzero exit code.
+
+`backup` copies the data of one application before you deploy it. See
+[data backups](docs/api.md#data-backups) for the snippet it needs on the site:
+
+```sh
+npx wp-code-snippets backup --prefix evt --output .local/backups --env-file .env
+```
 
 Set `WP_USER_AGENT` in the CLI environment file (or `userAgent` in client
 options) when your installation needs a custom HTTP User-Agent for login and REST.

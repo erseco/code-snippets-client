@@ -10,10 +10,12 @@ The client uses Node's native `fetch` and TypeScript compiled with `tsc`, withou
 a bundler. `tough-cookie` implements cookie rules and `htmlparser2` parses HTML
 forms, avoiding custom cookie and attribute parsers. The package is ESM and Node-only.
 It includes no plugin PHP source, institutional configuration or backup data.
+Its only PHP is `snippets/backup.php`, the read-only route that `backup` calls: both
+halves ship together and the WordPress matrix tests them together.
 
 Consumers own deployment selection and ordering. There is no generic provider layer,
 server, UI, Git synchronization or telemetry. No application-specific WordPress
-business rules belong in this client.
+business rules belong in this client: `backup` only knows a name prefix.
 
 ## Verified contract
 
