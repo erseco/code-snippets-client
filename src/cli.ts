@@ -165,15 +165,13 @@ export async function runCli(
       "VALIDATION",
       "--output is only valid for pull/backup",
     );
+  const { prefix = "", output = "" } = values;
   if (values.prefix !== undefined && command !== "backup")
     throw new CodeSnippetsError(
       "VALIDATION",
       "--prefix is only valid for backup",
     );
-  if (
-    command === "backup" &&
-    (!values.output || !/^[a-z][a-z0-9]+$/.test(values.prefix ?? ""))
-  )
+  if (command === "backup" && (!output || !/^[a-z][a-z0-9]+$/.test(prefix)))
     throw new CodeSnippetsError(
       "VALIDATION",
       "backup requires --output and a --prefix of lowercase letters and digits, without the underscore",
@@ -248,7 +246,7 @@ export async function runCli(
     case "restore":
       return client.restore(id);
     case "backup":
-      return backup(client, values.prefix!, values.output!);
+      return backup(client, prefix, output);
     case "diff": {
       if (!values.file)
         throw new CodeSnippetsError("VALIDATION", "diff requires --file");

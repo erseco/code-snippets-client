@@ -272,7 +272,7 @@ export class CodeSnippetsClient {
       );
     }
     const xml = await response.text().catch(() => "");
-    if (!xml.startsWith("<?xml") || !xml.trimEnd().endsWith("</rss>"))
+    if (!xml.startsWith("<?xml") || !/<\/rss>\s*$/.test(xml))
       throw new CodeSnippetsError(
         "RESPONSE",
         "Expected a complete WordPress export; check the session and WP_TIMEOUT_MS",

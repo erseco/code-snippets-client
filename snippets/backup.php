@@ -38,11 +38,11 @@ add_action(
 					// Credentials are recognised by the name of their key, at any depth.
 					$clean = static function ( $value, $path, $key ) use ( &$clean, &$omitted ) {
 						$words = strtolower( preg_replace( '/(?<=[a-z0-9])(?=[A-Z])/', '_', (string) $key ) );
-						if ( ! empty( $value ) && preg_match( '/(^|[_-])(pass|passwd|password|secret|credentials?|private_?key|api_?key|token)([_-]|$)/', $words ) ) {
+						if ( false === empty( $value ) && 1 === preg_match( '/(^|[_-])(pass|passwd|password|secret|credentials?|private_?key|api_?key|token)([_-]|$)/', $words ) ) {
 							$omitted[] = $path;
 							return null;
 						}
-						if ( is_array( $value ) ) {
+						if ( true === is_array( $value ) ) {
 							foreach ( $value as $name => $item ) {
 								$value[ $name ] = $clean( $item, "$path.$name", $name );
 							}
@@ -52,7 +52,7 @@ add_action(
 
 					$options = array();
 					foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM $wpdb->options WHERE option_name LIKE %s ORDER BY option_name", $like ) ) as $row ) {
-						if ( ! str_ends_with( $row->option_name, '_lock' ) ) {
+						if ( false === str_ends_with( $row->option_name, '_lock' ) ) {
 							$options[ $row->option_name ] = $clean( maybe_unserialize( $row->option_value ), $row->option_name, $row->option_name );
 						}
 					}
@@ -78,7 +78,7 @@ add_action(
 
 					$terms = array();
 					foreach ( get_taxonomies() as $taxonomy ) {
-						if ( str_starts_with( $taxonomy, $prefix ) ) {
+						if ( true === str_starts_with( $taxonomy, $prefix ) ) {
 							$terms[ $taxonomy ] = array();
 							foreach ( get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false ) ) as $term ) {
 								$meta = array();
