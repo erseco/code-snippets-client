@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.3.1 — 2026-12-25
+
+- Document the CLI through the installed scoped package,
+  `node ./node_modules/@erseco/code-snippets-client/dist/bin.js`, instead of
+  `npx wp-code-snippets`. That unscoped name is not this package: without the
+  client installed, npx could download and run whatever is published under it.
+- The `wp-code-snippets` agent skill now stops if the client is missing, and
+  checks the project, npm scripts and destination before using credentials.
+- Update `domutils` to 4.1.2 in the lockfile. The CLI and library code is
+  unchanged.
+
 ## 0.3.0 — 2026-12-24
 
 - Add `wp-code-snippets backup --prefix PREFIX --output DIR`, a read-only copy of
