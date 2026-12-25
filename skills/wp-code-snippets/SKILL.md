@@ -10,15 +10,20 @@ compatibility: Requires Node.js 22.14 or later and the npm package @erseco/code-
 `wp-code-snippets` talks to the REST API of the Code Snippets plugin on a remote
 WordPress. A snippet is PHP that runs on that site: a bad push can take it down.
 
-`npx wp-code-snippets --help` is the authority for the installed version. If this
+`node ./node_modules/@erseco/code-snippets-client/dist/bin.js --help` is the authority for the installed version. If this
 file and the help disagree, trust the help.
 
 ## Before the first command
 
+Verify the project, lockfile, installed client and destination before granting
+access to credentials. Inspect any npm script and its pre/post hooks first.
+If the client is missing, stop. Never resolve a bare binary through npx or
+download a replacement. Keep secrets out of logs and command arguments.
+
 1. Find how the project invokes the CLI. Many define a script such as
    `npm run snippets` that already passes `--env-file`; then use
    `npm run snippets -- <command> …`. Otherwise use
-   `npx wp-code-snippets <command> … --env-file <path>`.
+   `node ./node_modules/@erseco/code-snippets-client/dist/bin.js <command> … --env-file <path>`.
 2. The CLI never searches for a `.env`. Without `--env-file` it only sees the
    existing environment. Ask which file to use if the project does not say.
 3. Do not read, print or copy the env file: it holds credentials. Never pass a

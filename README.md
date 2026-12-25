@@ -71,10 +71,10 @@ The CLI uses the same client. It only reads the explicitly selected `.env` file;
 existing environment variables take precedence. No global installation needed.
 
 ```sh
-npx wp-code-snippets list --env-file .env
-npx wp-code-snippets diff 42 --file snippets/demo.php --env-file .env
-npx wp-code-snippets push 42 --file snippets/demo.php --env-file .env --yes
-npx wp-code-snippets create --name Demo --file snippets/demo.php --env-file .env --yes
+node ./node_modules/@erseco/code-snippets-client/dist/bin.js list --env-file .env
+node ./node_modules/@erseco/code-snippets-client/dist/bin.js diff 42 --file snippets/demo.php --env-file .env
+node ./node_modules/@erseco/code-snippets-client/dist/bin.js push 42 --file snippets/demo.php --env-file .env --yes
+node ./node_modules/@erseco/code-snippets-client/dist/bin.js create --name Demo --file snippets/demo.php --env-file .env --yes
 ```
 
 Every write requires `--yes`; agents obtain authorization in the conversation.
@@ -87,7 +87,7 @@ Errors go to stderr and produce a nonzero exit code.
 [data backups](docs/api.md#data-backups) for the snippet it needs on the site:
 
 ```sh
-npx wp-code-snippets backup --prefix evt --output .local/backups --env-file .env
+node ./node_modules/@erseco/code-snippets-client/dist/bin.js backup --prefix evt --output .local/backups --env-file .env
 ```
 
 Set `WP_USER_AGENT` in the CLI environment file (or `userAgent` in client
